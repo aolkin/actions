@@ -6,7 +6,7 @@ import { join } from "node:path";
 const { env } = process;
 const [owner, repository] = env.GITHUB_REPOSITORY.split("/");
 
-/** Sends the runner a workflow command. It needs these three characters percent-encoded. */
+/** The runner needs these three characters percent-encoded. */
 const command = (name, text) => console.log(`::${name}::${text.replace(/[%\r\n]/g, encodeURIComponent)}`);
 
 /** Hides a value in the job's log: whole, and line by line, which is how the runner matches. */
@@ -42,7 +42,7 @@ async function start() {
   });
   mask(jwt);
 
-  const issued = await callIssuer("/exchange", { project: env.INPUT_PROJECT || repository }, { authorization: `Bearer ${jwt}` });
+  const issued = await callIssuer("/exchange", { policy: env.INPUT_POLICY || repository }, { authorization: `Bearer ${jwt}` });
   for (const value of [...Object.values(issued.env), ...Object.values(issued.secrets), ...issued.revocable]) mask(value);
 
   const file = join(env.RUNNER_TEMP, `secret-broker-${randomUUID()}.json`);

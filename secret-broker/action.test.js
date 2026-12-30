@@ -73,7 +73,7 @@ test("exports, writes and masks the credentials, then takes them back", async ()
   const { code, stdout } = await run();
   assert.equal(code, 0, stdout);
   assert.equal(requests[0].url, `/oidc?x=1&audience=${encodeURIComponent(origin)}`);
-  assert.deepEqual(requests[1], { url: "/exchange", auth: "Bearer the.jwt", body: { project: "app" } });
+  assert.deepEqual(requests[1], { url: "/exchange", auth: "Bearer the.jwt", body: { policy: "app" } });
 
   assert.deepEqual(read("env"), { TOKEN: "minted", CERT: "a=1\nb=2" });
   const file = read("output")["secrets-file"];
@@ -103,7 +103,7 @@ test("fails with the issuer's reason, and hands nothing over", async () => {
   assert.equal(requests.length, 0);
 });
 
-test("defaults to the owner's issuer, and takes another project", async () => {
+test("defaults to the owner's issuer, and takes another policy", async () => {
   // Fails at the OIDC token, so that nothing is sent to the default address.
   status = 500;
   await run({ INPUT_URL: "", ACTIONS_ID_TOKEN_REQUEST_URL: `${origin}/exchange` });
@@ -111,8 +111,8 @@ test("defaults to the owner's issuer, and takes another project", async () => {
   assert.equal(audience, "https://secret-broker-issuer.owner-auth.workers.dev");
 
   status = 200;
-  await run({ INPUT_PROJECT: "other" });
-  assert.deepEqual(requests.at(-1).body, { project: "other" });
+  await run({ INPUT_POLICY: "other" });
+  assert.deepEqual(requests.at(-1).body, { policy: "other" });
 });
 
 test("needs https and the id-token permission", async () => {
