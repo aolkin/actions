@@ -9,13 +9,14 @@ import { after, beforeEach, test } from "node:test";
 
 let requests = [];
 let status = 200;
+let placeholders;
 const server = createServer(async (request, response) => {
   let body = "";
   for await (const chunk of request) body += chunk;
   requests.push({ url: request.url, auth: request.headers.authorization, body: body && JSON.parse(body) });
   const replies = {
     "/exchange": status === 200
-      ? { env: { TOKEN: "minted", CERT: "a=1\nb=2" }, secrets: { KEY: "one%\ntwo", OTHER: "plain" }, revocable: ["minted"] }
+      ? { env: { TOKEN: "minted", CERT: "a=1\nb=2" }, secrets: { KEY: "one%\ntwo", OTHER: "plain" }, revocable: ["minted"], placeholders }
       : { error: "environment must be main" },
     "/revoke": { revoked: true },
   };
@@ -31,6 +32,7 @@ let dir;
 beforeEach(() => {
   requests = [];
   status = 200;
+  placeholders = [];
   dir = mkdtempSync(join(tmpdir(), "action-"));
   for (const file of ["env", "output", "state"]) writeFileSync(join(dir, file), "");
 });
@@ -101,6 +103,21 @@ test("fails with the issuer's reason, and hands nothing over", async () => {
   requests = [];
   assert.equal((await finish()).code, 0);
   assert.equal(requests.length, 0);
+});
+
+test("fails on placeholders, unless they're allowed", async () => {
+  placeholders = ["app-key (an ID)"];
+  const refused = await run();
+  assert.equal(refused.code, 1);
+  assert.match(refused.stdout, /::error::not filled in yet in Bitwarden: app-key \(an ID\)/);
+  assert.deepEqual(read("env"), {});
+  await finish();
+  assert.deepEqual(requests.at(-1).body, { token: "minted" });
+
+  const { code, stdout } = await run({ INPUT_ALLOW_PLACEHOLDERS: "true" });
+  assert.equal(code, 0);
+  assert.match(stdout, /::warning::not filled in yet in Bitwarden: app-key/);
+  assert.equal(read("env").TOKEN, "minted");
 });
 
 test("defaults to the owner's issuer, and takes another policy", async () => {

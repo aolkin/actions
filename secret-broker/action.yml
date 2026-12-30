@@ -5,6 +5,9 @@ inputs:
     description: The issuer's URL. Default is https://secret-broker-issuer.<repository owner>-auth.workers.dev
   policy:
     description: The name of the policy to use. Default is the repository's name
+  allow_placeholders:
+    description: Warn, instead of failing, about secrets that haven't been filled in yet
+    default: "false"
 outputs:
   secrets-file:
     description: Path of a JSON file with the policy's `secrets`. Deleted when the job ends
