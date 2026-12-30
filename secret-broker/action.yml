@@ -3,11 +3,11 @@ description: Trade the job's GitHub OIDC token for the credentials its policy gr
 inputs:
   url:
     description: The issuer's URL. Default is https://secret-broker-issuer.<repository owner>-auth.workers.dev
-  project:
+  policy:
     description: The name of the policy to use. Default is the repository's name
 outputs:
   secrets-file:
-    description: JSON file with the policy's `secrets`, for `cf deploy --secrets-file`. Deleted when the job ends
+    description: Path of a JSON file with the policy's `secrets`. Deleted when the job ends
 runs:
   using: node24
   main: index.js
