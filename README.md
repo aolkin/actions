@@ -16,7 +16,7 @@ steps:
   - run: npx cf deploy
 ```
 
-Put it right before the deploy: every later step can read the environment variables it sets.
+The policy decides which environment variables it sets, such as the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` that `cf deploy` needs. Put it right before the deploy, because every later step can read them.
 
 It uses the policy named after the repository, from the issuer at `secret-broker-issuer.<repository owner>-auth.workers.dev`. Set `project` or `url` under `with` to use another.
 
