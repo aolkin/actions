@@ -4,6 +4,7 @@ import { appendFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const { env } = process;
+const [owner, repository] = env.GITHUB_REPOSITORY.split("/");
 
 /** Sends the runner a workflow command. It needs these three characters percent-encoded. */
 const command = (name, text) => console.log(`::${name}::${text.replace(/[%\r\n]/g, encodeURIComponent)}`);
@@ -25,7 +26,7 @@ function callIssuer(path, body, headers) {
 }
 
 function issuer() {
-  const url = new URL(env.INPUT_URL);
+  const url = new URL(env.INPUT_URL || `https://secret-broker-issuer.${owner}-auth.workers.dev`);
   // Loopback is for the tests.
   if (url.protocol !== "https:" && url.hostname !== "127.0.0.1") throw new Error("url must use https");
   return url.origin;
@@ -41,7 +42,7 @@ async function start() {
   });
   mask(jwt);
 
-  const issued = await callIssuer("/exchange", { project: env.INPUT_PROJECT }, { authorization: `Bearer ${jwt}` });
+  const issued = await callIssuer("/exchange", { project: env.INPUT_PROJECT || repository }, { authorization: `Bearer ${jwt}` });
   for (const value of [...Object.values(issued.env), ...Object.values(issued.secrets), ...issued.revocable]) mask(value);
 
   const file = join(env.RUNNER_TEMP, `secret-broker-${randomUUID()}.json`);

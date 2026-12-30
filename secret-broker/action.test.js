@@ -42,7 +42,7 @@ const run = (env = {}) =>
         PATH: process.env.PATH,
         NO_PROXY: "127.0.0.1",
         INPUT_URL: `${origin}/`,
-        INPUT_PROJECT: "app",
+        GITHUB_REPOSITORY: "Owner/app",
         ACTIONS_ID_TOKEN_REQUEST_URL: `${origin}/oidc?x=1`,
         ACTIONS_ID_TOKEN_REQUEST_TOKEN: "runner",
         GITHUB_ENV: join(dir, "env"),
@@ -101,6 +101,18 @@ test("fails with the issuer's reason, and hands nothing over", async () => {
   requests = [];
   assert.equal((await finish()).code, 0);
   assert.equal(requests.length, 0);
+});
+
+test("defaults to the owner's issuer, and takes another project", async () => {
+  // Fails at the OIDC token, so that nothing is sent to the default address.
+  status = 500;
+  await run({ INPUT_URL: "", ACTIONS_ID_TOKEN_REQUEST_URL: `${origin}/exchange` });
+  const audience = new URL(requests[0].url, origin).searchParams.get("audience");
+  assert.equal(audience, "https://secret-broker-issuer.owner-auth.workers.dev");
+
+  status = 200;
+  await run({ INPUT_PROJECT: "other" });
+  assert.deepEqual(requests.at(-1).body, { project: "other" });
 });
 
 test("needs https and the id-token permission", async () => {

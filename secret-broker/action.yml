@@ -2,11 +2,9 @@ name: secret-broker
 description: Trade the job's GitHub OIDC token for the credentials its policy grants
 inputs:
   url:
-    required: true
-    description: The issuer's URL
+    description: The issuer's URL. Default is https://secret-broker-issuer.<repository owner>-auth.workers.dev
   project:
-    required: true
-    description: The name of the policy to use
+    description: The name of the policy to use. Default is the repository's name
 outputs:
   secrets-file:
     description: JSON file with the policy's `secrets`, for `cf deploy --secrets-file`. Deleted when the job ends
