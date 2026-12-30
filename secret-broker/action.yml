@@ -1,0 +1,16 @@
+name: secret-broker
+description: Trade the job's GitHub OIDC token for the credentials its policy grants
+inputs:
+  url:
+    required: true
+    description: The issuer's URL
+  project:
+    required: true
+    description: The name of the policy to use
+outputs:
+  secrets-file:
+    description: JSON file with the policy's `secrets`, for `cf deploy --secrets-file`. Deleted when the job ends
+runs:
+  using: node24
+  main: index.js
+  post: index.js
