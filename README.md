@@ -29,3 +29,5 @@ If the policy has `secrets`, they're in a file instead. Only then does the step 
     env:
       SECRETS_FILE: ${{ steps.secrets.outputs.secrets-file }}
 ```
+
+The step fails if a secret still holds the placeholder that secret-broker's MCP server put in Bitwarden. Set `allow_placeholders: true` under `with` to deploy anyway, with a warning. A placeholder then replaces whatever value the Worker has.

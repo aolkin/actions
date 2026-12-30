@@ -48,6 +48,13 @@ async function start() {
   const file = join(env.RUNNER_TEMP, `secret-broker-${randomUUID()}.json`);
   // First, so that what was issued is taken back even if something below fails.
   appendFileSync(env.GITHUB_STATE, `issued=${JSON.stringify({ file, revocable: issued.revocable })}\n`);
+  // An issuer that refuses placeholders itself doesn't list any.
+  const { placeholders = [] } = issued;
+  if (placeholders.length > 0) {
+    const message = `not filled in yet in Bitwarden: ${placeholders.join(", ")}`;
+    if (env.INPUT_ALLOW_PLACEHOLDERS !== "true") throw new Error(message);
+    command("warning", message);
+  }
   for (const [name, value] of Object.entries(issued.env)) {
     // A value may have several lines, so it ends at a marker that nobody could have put in it.
     const marker = randomUUID();
